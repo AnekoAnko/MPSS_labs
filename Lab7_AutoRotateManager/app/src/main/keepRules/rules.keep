@@ -1,12 +1,22 @@
-# Add project specific R8 rules here.
-# AGP will combine all keep rule files in src/main/keepRules to pass to R8
-#
-# For more details, see
-#   https://d.android.com/r/tools/r8/keep-rules
+# R8 keep rules for the release build (AGP combines all files in src/main/keepRules).
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# Gson serializes these classes by reflection: field names are the JSON keys in Firebase
+-keep class com.example.lab7_autorotatemanager.data.remote.dto.** { *; }
+
+# Enum names are stored in Room, DataStore keys and Firebase JSON; they must not be renamed
+-keepclassmembers enum com.example.lab7_autorotatemanager.** {
+    <fields>;
+    public static **[] values();
+    public static ** valueOf(java.lang.String);
+}
+
+# TensorFlow Lite calls into Java classes from native code
+-keep class org.tensorflow.lite.** { *; }
+-dontwarn org.tensorflow.lite.**
+
+# MPAndroidChart uses reflection for some renderers
+-keep class com.github.mikephil.charting.** { *; }
+
+# Keep line numbers for readable stack traces from release crash reports
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile

@@ -13,6 +13,14 @@ val localProps = Properties().apply {
     if (file.exists()) file.inputStream().use { load(it) }
 }
 
+// Release signing key: keystore.properties + .jks file, both git-ignored.
+// Without them the release build is produced unsigned.
+val keystoreProps = Properties().apply {
+    val file = rootProject.file("keystore.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+val hasReleaseKey = keystoreProps.getProperty("storeFile")?.let { rootProject.file(it).exists() } == true
+
 android {
     namespace = "com.example.lab7_autorotatemanager"
     compileSdk {
@@ -35,11 +43,28 @@ android {
         buildConfigField("String", "FIREBASE_API_KEY", "\"${localProps.getProperty("FIREBASE_API_KEY", "")}\"")
     }
 
-    buildTypes {
-        release {
-            optimization {
-                enable = false
+    signingConfigs {
+        if (hasReleaseKey) {
+            create("release") {
+                storeFile = rootProject.file(keystoreProps.getProperty("storeFile"))
+                storePassword = keystoreProps.getProperty("storePassword")
+                keyAlias = keystoreProps.getProperty("keyAlias")
+                keyPassword = keystoreProps.getProperty("keyPassword")
             }
+        }
+    }
+
+    buildTypes {
+        debug {
+            // Logs (Timber, OkHttp bodies) are enabled only here via BuildConfig.DEBUG
+            versionNameSuffix = "-debug"
+        }
+        release {
+            // R8: shrink and obfuscate; keep rules are in src/main/keepRules
+            optimization {
+                enable = true
+            }
+            if (hasReleaseKey) signingConfig = signingConfigs.getByName("release")
         }
     }
     compileOptions {
