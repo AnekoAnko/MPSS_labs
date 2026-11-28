@@ -32,8 +32,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.lab7_autorotatemanager.domain.model.ActuatorType
-import com.example.lab7_autorotatemanager.presentation.ai.color
 import com.example.lab7_autorotatemanager.presentation.common.LocalSnackbarHostState
+import com.example.lab7_autorotatemanager.presentation.theme.color
 import kotlinx.coroutines.launch
 
 private val Green = Color(0xFF2E7D32)

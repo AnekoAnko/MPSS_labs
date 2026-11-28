@@ -25,15 +25,8 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.lab7_autorotatemanager.domain.model.ActivityClass
 import com.example.lab7_autorotatemanager.presentation.common.LocalSnackbarHostState
+import com.example.lab7_autorotatemanager.presentation.theme.color
 import kotlinx.coroutines.launch
-
-/** Color used for the class label and probability bar (also on the dashboard). */
-fun ActivityClass.color(): Color = when (this) {
-    ActivityClass.STILL -> Color(0xFF546E7A)
-    ActivityClass.WALKING -> Color(0xFF2E7D32)
-    ActivityClass.RUNNING -> Color(0xFFE65100)
-    ActivityClass.ANOMALY -> Color(0xFFC62828)
-}
 
 /** AI Insights card: renders state, sends actions, shows events. */
 @Composable
