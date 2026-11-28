@@ -8,8 +8,8 @@ import com.example.lab7_autorotatemanager.domain.model.Prediction
  * Filters out single noisy predictions, e.g. at the walking/running boundary.
  */
 class PredictionSmoother(
-    val minConfidence: Float = MIN_CONFIDENCE,
-    val confirmations: Int = CONFIRMATIONS
+    var minConfidence: Float = MIN_CONFIDENCE,
+    var confirmations: Int = CONFIRMATIONS
 ) {
     private var candidate: ActivityClass? = null
     private var streak = 0

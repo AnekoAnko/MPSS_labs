@@ -13,6 +13,7 @@ import com.example.lab7_autorotatemanager.presentation.control.ControlViewModel
 import com.example.lab7_autorotatemanager.presentation.dashboard.DashboardViewModel
 import com.example.lab7_autorotatemanager.presentation.monitor.MonitorViewModel
 import com.example.lab7_autorotatemanager.presentation.scenario.ScenarioViewModel
+import com.example.lab7_autorotatemanager.presentation.settings.SettingsViewModel
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
@@ -36,6 +37,8 @@ val presentationModule = module {
             actuator = get(),
             remote = RemoteSourceFactory.create(androidContext()),   // null when Firebase isn't configured
             reportStatus = get(),
+            observeSettings = get(),
+            updateSettings = get(),
             hub = get(),
             system = get(),
             deviceId = get(DEVICE_ID)
@@ -54,10 +57,16 @@ val presentationModule = module {
     viewModel {
         val scope = this
         // The model is loaded lazily on a background thread by the ViewModel
-        AiViewModel(classifierFactory = { scope.get<IActivityClassifier>() }, hub = get(), system = get())
+        AiViewModel(
+            classifierFactory = { scope.get<IActivityClassifier>() },
+            hub = get(),
+            system = get(),
+            observeSettings = get()
+        )
     }
     viewModel { DashboardViewModel(system = get(), observeHistory = get(), observeStorageFull = get()) }
     viewModel { ScenarioViewModel(hub = get(), observeRules = get(), manageRules = get(), system = get()) }
+    viewModel { SettingsViewModel(observeSettings = get(), updateSettings = get()) }
 }
 
 /** All modules, started in AutoRotateApp. */

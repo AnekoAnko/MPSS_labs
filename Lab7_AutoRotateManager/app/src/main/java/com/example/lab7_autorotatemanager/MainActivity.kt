@@ -43,6 +43,8 @@ import com.example.lab7_autorotatemanager.presentation.monitor.MonitorScreen
 import com.example.lab7_autorotatemanager.presentation.monitor.MonitorViewModel
 import com.example.lab7_autorotatemanager.presentation.scenario.ScenarioScreen
 import com.example.lab7_autorotatemanager.presentation.scenario.ScenarioViewModel
+import com.example.lab7_autorotatemanager.presentation.settings.SettingsScreen
+import com.example.lab7_autorotatemanager.presentation.settings.SettingsViewModel
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
 /**
@@ -59,6 +61,7 @@ class MainActivity : ComponentActivity() {
     private val aiVm: AiViewModel by viewModel()               // on-device ML
     private val dashboardVm: DashboardViewModel by viewModel() // main dashboard
     private val scenarioVm: ScenarioViewModel by viewModel()   // smart scenarios
+    private val settingsVm: SettingsViewModel by viewModel()   // user settings
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -96,7 +99,8 @@ class MainActivity : ComponentActivity() {
                             2 -> BleScreen(bleVm)
                             3 -> ControlScreen(controlVm)
                             4 -> AnalyticsScreen(analyticsVm)
-                            else -> ScenarioScreen(scenarioVm)
+                            5 -> ScenarioScreen(scenarioVm)
+                            else -> SettingsScreen(settingsVm)
                         }
                     }
                 }
@@ -131,6 +135,6 @@ class MainActivity : ComponentActivity() {
     }
 
     private companion object {
-        val TABS = listOf("Dashboard", "Сенсор", "BLE-хаб", "Керування", "Аналітика", "Сценарії")
+        val TABS = listOf("Dashboard", "Сенсор", "BLE-хаб", "Керування", "Аналітика", "Сценарії", "Налаштування")
     }
 }

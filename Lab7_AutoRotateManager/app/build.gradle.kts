@@ -81,6 +81,9 @@ dependencies {
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
 
+    // DataStore (Preferences) for user settings
+    implementation(libs.androidx.datastore.preferences)
+
     // Charts (MPAndroidChart via JitPack)
     implementation(libs.mpandroidchart)
 

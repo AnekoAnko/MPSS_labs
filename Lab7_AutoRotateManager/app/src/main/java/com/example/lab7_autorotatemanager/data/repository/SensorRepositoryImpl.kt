@@ -58,16 +58,16 @@ class SensorRepositoryImpl(
 
     /**
      * Stores a sample in Room (synced = false); CloudViewModel uploads it later via syncPending().
-     * Every [CLEANUP_EVERY] inserts, records older than [RETENTION_MS] are deleted.
+     * Every [CLEANUP_EVERY] inserts, records older than [retentionMs] are deleted.
      * If storage is full and nothing can be freed, the sample goes straight to the cloud.
      * Returns Result.failure on DB errors (and on upload errors in the storage-full case).
      */
-    override suspend fun save(reading: SensorReading): Result<Unit> = call {
+    override suspend fun save(reading: SensorReading, retentionMs: Long): Result<Unit> = call {
         if (insertOrNull(reading.toRecord()) == null) {
             uploadMutex.withLock { push(reading.toPayload(deviceId)).getOrThrow() }   // disk full → cloud only
         } else if (++insertsSinceCleanup >= CLEANUP_EVERY) {
             insertsSinceCleanup = 0
-            val removed = dao.deleteOlderThan(reading.timestamp - RETENTION_MS)
+            val removed = dao.deleteOlderThan(reading.timestamp - retentionMs)
             if (removed > 0) Timber.tag(TAG).d("Ротація: видалено $removed старих записів")
         }
     }
@@ -166,8 +166,6 @@ class SensorRepositoryImpl(
         const val EMERGENCY_DELETE = 1_000
         /** Run retention cleanup every N inserts. */
         const val CLEANUP_EVERY = 100
-        /** Keep records for 24 hours. */
-        const val RETENTION_MS = 24 * 60 * 60 * 1000L
         const val TAG = "SensorRepo"
     }
 }

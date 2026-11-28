@@ -2,6 +2,8 @@ package com.example.lab7_autorotatemanager.presentation.scenario
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.lab7_autorotatemanager.domain.logic.FieldCheck
+import com.example.lab7_autorotatemanager.domain.logic.InputValidator
 import com.example.lab7_autorotatemanager.domain.logic.MedianNoiseFilter
 import com.example.lab7_autorotatemanager.domain.logic.ScenarioEngine
 import com.example.lab7_autorotatemanager.domain.logic.ScenarioTransition
@@ -82,9 +84,11 @@ class ScenarioViewModel(
             is ScenarioAction.DeleteRule -> viewModelScope.launch {
                 manageRules.delete(action.id).onFailure { e -> onError("Не вдалося видалити правило", e) }
             }
-            is ScenarioAction.DraftMetric -> _state.update { it.copy(draft = it.draft.copy(metric = action.metric), draftError = null) }
-            is ScenarioAction.DraftComparison -> _state.update { it.copy(draft = it.draft.copy(comparison = action.comparison)) }
-            is ScenarioAction.DraftThreshold -> _state.update { it.copy(draft = it.draft.copy(threshold = action.text), draftError = null) }
+            is ScenarioAction.DraftMetric -> updateDraft { it.copy(metric = action.metric) }
+            is ScenarioAction.DraftComparison -> updateDraft { it.copy(comparison = action.comparison) }
+            is ScenarioAction.DraftThreshold ->
+                // Longer input is ignored, so the field can't grow without limit
+                if (action.text.length <= InputValidator.MAX_LENGTH) updateDraft { it.copy(threshold = action.text) }
             is ScenarioAction.DraftAction -> _state.update { it.copy(draft = it.draft.copy(action = action.action)) }
             is ScenarioAction.DraftHold -> _state.update { it.copy(draft = it.draft.copy(holdMs = action.ms.coerceIn(0, MAX_HOLD_MS))) }
             ScenarioAction.AddRule -> addRule()
@@ -131,12 +135,23 @@ class ScenarioViewModel(
         log("Шумопоглинання: ${level.label}")
     }
 
+    /** Updates the form and re-checks the threshold, so the error is shown while typing. */
+    private fun updateDraft(change: (RuleDraft) -> RuleDraft) {
+        _state.update { s ->
+            val draft = change(s.draft)
+            val check = InputValidator.checkRuleThreshold(draft.metric, draft.comparison, draft.threshold)
+            s.copy(draft = draft, draftError = (check as? FieldCheck.Invalid)?.message)
+        }
+    }
+
     private fun addRule() {
         val d = _state.value.draft
-        val threshold = d.threshold.replace(',', '.').toFloatOrNull()
-        if (threshold == null || threshold.isNaN() || threshold.isInfinite()) {
-            _state.update { it.copy(draftError = "Поріг має бути числом, напр. 10 або 7,5") }
-            return
+        val threshold = when (val check = InputValidator.checkRuleThreshold(d.metric, d.comparison, d.threshold)) {
+            is FieldCheck.Valid -> check.value
+            is FieldCheck.Invalid -> {
+                _state.update { it.copy(draftError = check.message) }
+                return
+            }
         }
         val rule = ScenarioRule(metric = d.metric, comparison = d.comparison, threshold = threshold, action = d.action, holdMs = d.holdMs)
         viewModelScope.launch {

@@ -20,8 +20,8 @@ data class EngineResult(
  */
 class DecisionEngine(
     threshold: Float = DEFAULT_THRESHOLD,
-    val hysteresis: Float = DEFAULT_HYSTERESIS,
-    val holdMs: Long = DEFAULT_HOLD_MS
+    var hysteresis: Float = DEFAULT_HYSTERESIS,
+    var holdMs: Long = DEFAULT_HOLD_MS
 ) {
     /** Threshold in degrees; can be changed from the UI or the cloud. */
     var threshold: Float = threshold.coerceIn(MIN_THRESHOLD, MAX_THRESHOLD)

@@ -23,8 +23,8 @@ interface SensorRepository {
     /** Number of records not yet uploaded. */
     val pendingCount: Flow<Int>
 
-    /** Stores a sample locally (synced = false). */
-    suspend fun save(reading: SensorReading): Result<Unit>
+    /** Stores a sample locally (synced = false); records older than [retentionMs] are cleaned up periodically. */
+    suspend fun save(reading: SensorReading, retentionMs: Long): Result<Unit>
 
     /** Uploads queued records oldest first; stops at the first failure. */
     suspend fun syncPending(): SyncResult

@@ -18,6 +18,8 @@ tensorflowLite = "2.17.0"
 koin = "4.1.0"
 # Logging (debug builds only)
 timber = "5.0.1"
+# User settings storage
+datastore = "1.1.7"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -44,6 +46,7 @@ tensorflow-lite = { group = "org.tensorflow", name = "tensorflow-lite", version.
 koin-bom = { group = "io.insert-koin", name = "koin-bom", version.ref = "koin" }
 koin-android = { group = "io.insert-koin", name = "koin-android" }
 timber = { group = "com.jakewharton.timber", name = "timber", version.ref = "timber" }
+androidx-datastore-preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "datastore" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

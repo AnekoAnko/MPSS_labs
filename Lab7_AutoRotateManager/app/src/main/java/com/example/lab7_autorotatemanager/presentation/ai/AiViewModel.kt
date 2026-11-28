@@ -10,6 +10,7 @@ import com.example.lab7_autorotatemanager.domain.model.ActivityClass
 import com.example.lab7_autorotatemanager.domain.model.AiSnapshot
 import com.example.lab7_autorotatemanager.domain.model.Prediction
 import com.example.lab7_autorotatemanager.domain.repository.SystemStateRepository
+import com.example.lab7_autorotatemanager.domain.usecase.settings.ObserveSettingsUseCase
 import com.example.lab7_autorotatemanager.presentation.common.toUserMessage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -39,6 +40,7 @@ class AiViewModel(
     private val classifierFactory: () -> IActivityClassifier,
     private val hub: SensorHub,
     private val system: SystemStateRepository,
+    private val observeSettings: ObserveSettingsUseCase,
     private val inferenceDispatcher: CoroutineDispatcher = Dispatchers.Default
 ) : ViewModel() {
 
@@ -70,6 +72,14 @@ class AiViewModel(
                 Timber.tag(TAG).e(e, "Не вдалося завантажити модель")
                 _state.update { it.copy(modelError = "Модель не завантажено") }
                 _events.send(AiEvent.ShowMessage(e.toUserMessage()))
+            }
+        }
+
+        // Confidence threshold and confirmations come from the user settings
+        viewModelScope.launch {
+            observeSettings().collect { s ->
+                smoother.minConfidence = s.aiMinConfidence
+                smoother.confirmations = s.aiConfirmations
             }
         }
 

@@ -1,5 +1,9 @@
 package com.example.lab7_autorotatemanager.di
 
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.preferencesDataStoreFile
 import com.example.lab7_autorotatemanager.BuildConfig
 import com.example.lab7_autorotatemanager.data.device.actuator.SmartActuator
 import com.example.lab7_autorotatemanager.data.device.ble.BluetoothEnvironment
@@ -8,6 +12,7 @@ import com.example.lab7_autorotatemanager.data.device.ml.ActivityClassifier
 import com.example.lab7_autorotatemanager.data.device.network.ConnectivityMonitor
 import com.example.lab7_autorotatemanager.data.device.sensor.SensorReader
 import com.example.lab7_autorotatemanager.data.local.AppDatabase
+import com.example.lab7_autorotatemanager.data.local.prefs.SettingsRepositoryImpl
 import com.example.lab7_autorotatemanager.data.remote.CloudApiFactory
 import com.example.lab7_autorotatemanager.data.repository.ScenarioRepositoryImpl
 import com.example.lab7_autorotatemanager.data.repository.SensorRepositoryImpl
@@ -20,6 +25,7 @@ import com.example.lab7_autorotatemanager.domain.device.ISensorReader
 import com.example.lab7_autorotatemanager.domain.logic.SensorHub
 import com.example.lab7_autorotatemanager.domain.repository.ScenarioRepository
 import com.example.lab7_autorotatemanager.domain.repository.SensorRepository
+import com.example.lab7_autorotatemanager.domain.repository.SettingsRepository
 import com.example.lab7_autorotatemanager.domain.repository.SystemStateRepository
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.qualifier.named
@@ -50,6 +56,12 @@ val dataModule = module {
     }
     single<ScenarioRepository> { ScenarioRepositoryImpl(get()) }
     single<SystemStateRepository> { SystemStateRepositoryImpl() }
+
+    // One DataStore per file per process, otherwise DataStore throws
+    single<DataStore<Preferences>> {
+        PreferenceDataStoreFactory.create(produceFile = { androidContext().preferencesDataStoreFile("settings") })
+    }
+    single<SettingsRepository> { SettingsRepositoryImpl(get()) }
     single { SensorHub() }
 
     factory<ISensorReader> { SensorReader(androidContext()) }

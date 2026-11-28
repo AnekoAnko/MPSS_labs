@@ -11,12 +11,16 @@ import com.example.lab7_autorotatemanager.domain.model.ActivityClass
 import com.example.lab7_autorotatemanager.domain.model.ActuatorReport
 import com.example.lab7_autorotatemanager.domain.model.ActuatorRequest
 import com.example.lab7_autorotatemanager.domain.model.ActuatorType
+import com.example.lab7_autorotatemanager.domain.model.AppSettings
 import com.example.lab7_autorotatemanager.domain.model.ControlCommand
 import com.example.lab7_autorotatemanager.domain.model.RemoteConnection
 import com.example.lab7_autorotatemanager.domain.model.RemoteMode
 import com.example.lab7_autorotatemanager.domain.model.RequestSource
+import com.example.lab7_autorotatemanager.domain.model.SettingField
 import com.example.lab7_autorotatemanager.domain.repository.SystemStateRepository
 import com.example.lab7_autorotatemanager.domain.usecase.cloud.ReportStatusUseCase
+import com.example.lab7_autorotatemanager.domain.usecase.settings.ObserveSettingsUseCase
+import com.example.lab7_autorotatemanager.domain.usecase.settings.UpdateSettingsUseCase
 import com.example.lab7_autorotatemanager.presentation.common.toUserMessage
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -32,6 +36,7 @@ import timber.log.Timber
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlin.math.roundToInt
 
 /**
  * Controls the actuators. Command sources: AUTO (DecisionEngine), MANUAL (UI), REMOTE (Firebase),
@@ -42,6 +47,8 @@ class ControlViewModel(
     private val actuator: IActuator,
     private val remote: RemoteCommandSource?,
     private val reportStatus: ReportStatusUseCase,
+    private val observeSettings: ObserveSettingsUseCase,
+    private val updateSettings: UpdateSettingsUseCase,
     private val hub: SensorHub,
     private val system: SystemStateRepository,
     private val deviceId: String,
@@ -61,6 +68,12 @@ class ControlViewModel(
 
     /** Delayed release of the AI alarm. */
     private var aiReleaseJob: Job? = null
+
+    /** How long the AI alarm stays on after the anomaly ends (from settings). */
+    private var aiAlarmHoldMs = AppSettings().aiAlarmHoldMs
+
+    /** Debounced save of the slider value, so dragging doesn't write the storage on every frame. */
+    private var thresholdSaveJob: Job? = null
 
     private val _state = MutableStateFlow(
         ControlState(
@@ -89,6 +102,11 @@ class ControlViewModel(
                 log("Ліхтарик ${onOff(enabled)} системою (шторка)")
                 publishActuators()
             }
+        }
+
+        // User settings: threshold, hysteresis, hold time, AI alarm hold
+        viewModelScope.launch {
+            observeSettings().collect { s -> applySettings(s) }
         }
 
         // Requests from dashboard and scenarios (hub relay is handled by BleViewModel)
@@ -174,7 +192,7 @@ class ControlViewModel(
 
     /**
      * ANOMALY turns on siren and floodlight (source AI). Other classes turn them off,
-     * but not earlier than [AI_ALARM_HOLD_MS], so a short hit doesn't cause a 1 s siren blip.
+     * but not earlier than [aiAlarmHoldMs], so a short hit doesn't cause a 1 s siren blip.
      */
     private fun onAiActivity(isAnomaly: Boolean) {
         if (isAnomaly) {
@@ -188,7 +206,7 @@ class ControlViewModel(
         } else if (_state.value.aiAlarm) {
             aiReleaseJob?.cancel()
             aiReleaseJob = viewModelScope.launch {
-                delay(AI_ALARM_HOLD_MS)
+                delay(aiAlarmHoldMs)
                 releaseAiAlarm()
             }
         }
@@ -221,12 +239,41 @@ class ControlViewModel(
         publishAlarm()
     }
 
+    private fun applySettings(s: AppSettings) {
+        engine.threshold = s.tiltThreshold.toFloat()
+        engine.hysteresis = s.tiltHysteresis.toFloat()
+        engine.holdMs = s.tiltHoldMs.toLong()
+        aiAlarmHoldMs = s.aiAlarmHoldMs
+        _state.update { it.copy(threshold = engine.threshold, hysteresis = engine.hysteresis, holdMs = engine.holdMs) }
+        system.setThreshold(engine.threshold)
+        scheduleReport()
+    }
+
+    /**
+     * Threshold from the slider (MANUAL) or the cloud (REMOTE). The value is checked against the
+     * allowed range; an invalid cloud value is rejected instead of being silently clamped.
+     */
     private fun setThreshold(value: Float, source: ControlSource) {
-        engine.threshold = value
+        val field = SettingField.TILT_THRESHOLD
+        if (value.isNaN() || value.isInfinite() || value < field.min || value > field.max) {
+            log("Поріг ${value} відхилено: допустимо ${field.rangeText} (${source.label})")
+            _events.trySend(ControlEvent.ShowMessage("Поріг відхилено: допустимо ${field.rangeText}"))
+            return
+        }
+        val degrees = value.roundToInt()
+        // Apply at once for a responsive slider, persist after a short pause
+        engine.threshold = degrees.toFloat()
         _state.update { it.copy(threshold = engine.threshold) }
         system.setThreshold(engine.threshold)
-        if (source != ControlSource.MANUAL) log("Поріг = ${"%.0f".format(engine.threshold)}° (${source.label})")
-        scheduleReport()
+        if (source != ControlSource.MANUAL) log("Поріг = $degrees° (${source.label})")
+        thresholdSaveJob?.cancel()
+        thresholdSaveJob = viewModelScope.launch {
+            if (source == ControlSource.MANUAL) delay(SAVE_DEBOUNCE_MS)
+            updateSettings.update(field, degrees).onFailure { e ->
+                Timber.tag(TAG).e(e, "Не вдалося зберегти поріг")
+                _events.trySend(ControlEvent.ShowMessage(e.toUserMessage()))
+            }
+        }
     }
 
     /** Publishes the combined alarm state for other screens. */
@@ -361,6 +408,6 @@ class ControlViewModel(
         const val TAG = "Control"
         const val LOG_SIZE = 8
         const val REPORT_DEBOUNCE_MS = 300L
-        const val AI_ALARM_HOLD_MS = 5_000L
+        const val SAVE_DEBOUNCE_MS = 400L
     }
 }

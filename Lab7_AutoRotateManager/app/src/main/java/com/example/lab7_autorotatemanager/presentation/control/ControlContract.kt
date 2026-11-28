@@ -27,6 +27,8 @@ data class ActuatorStatus(
 data class ControlState(
     val autoEnabled: Boolean = true,
     val threshold: Float = DecisionEngine.DEFAULT_THRESHOLD,
+    val hysteresis: Float = DecisionEngine.DEFAULT_HYSTERESIS,
+    val holdMs: Long = DecisionEngine.DEFAULT_HOLD_MS,
     val tilt: Float = 0f,
     val alarmActive: Boolean = false,
     /** Actuators turned on by the model (anomaly). */

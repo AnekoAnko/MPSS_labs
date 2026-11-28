@@ -5,16 +5,17 @@ import kotlin.math.abs
 import kotlin.math.sqrt
 
 /** Value checked by a rule. */
-enum class Metric(val label: String, val unit: String) {
-    X("X", "м/с²"),
-    Y("Y", "м/с²"),
-    Z("Z", "м/с²"),
+enum class Metric(val label: String, val unit: String, val min: Float, val max: Float) {
+    // Phone accelerometers saturate at about ±4 g (≈ 39 m/s²)
+    X("X", "м/с²", -40f, 40f),
+    Y("Y", "м/с²", -40f, 40f),
+    Z("Z", "м/с²", -40f, 40f),
     /** Magnitude |a|; ≈ 9.81 at rest. */
-    MAGNITUDE("|a|", "м/с²"),
+    MAGNITUDE("|a|", "м/с²", 0f, 70f),
     /** Dynamic part ||a| − g|: ≈ 0 at rest, grows with motion and shaking. */
-    DYNAMIC("|a|−g", "м/с²"),
+    DYNAMIC("|a|−g", "м/с²", 0f, 60f),
     /** Tilt from vertical, same as DecisionEngine. */
-    TILT("нахил", "°");
+    TILT("нахил", "°", 0f, 180f);
 
     /** Value of this metric for one sample (m/s²). */
     fun of(x: Float, y: Float, z: Float): Float {

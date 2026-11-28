@@ -113,7 +113,7 @@ fun ControlContent(s: ControlState, onAction: (ControlAction) -> Unit) {
                     color = if (s.tilt > s.threshold) Red else Green,
                     modifier = Modifier.fillMaxWidth()
                 )
-                Text("Поріг (Threshold): ${"%.0f".format(s.threshold)}°  ·  гістерезис 10°  ·  витримка 300 мс",
+                Text("Поріг (Threshold): ${"%.0f".format(s.threshold)}°  ·  гістерезис ${"%.0f".format(s.hysteresis)}°  ·  витримка ${s.holdMs} мс",
                     style = MaterialTheme.typography.bodySmall)
                 Slider(
                     value = s.threshold,
