@@ -9,8 +9,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.ScrollableTabRow
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
@@ -19,26 +19,26 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.example.lab7_autorotatemanager.ai.AiScreen
-import com.example.lab7_autorotatemanager.ai.AiViewModel
-import com.example.lab7_autorotatemanager.analytics.AnalyticsScreen
-import com.example.lab7_autorotatemanager.analytics.AnalyticsViewModel
-import com.example.lab7_autorotatemanager.ble.BleScreen
-import com.example.lab7_autorotatemanager.ble.BleViewModel
-import com.example.lab7_autorotatemanager.cloud.CloudAction
-import com.example.lab7_autorotatemanager.cloud.CloudScreen
-import com.example.lab7_autorotatemanager.cloud.CloudViewModel
-import com.example.lab7_autorotatemanager.control.ControlAction
-import com.example.lab7_autorotatemanager.control.ControlScreen
-import com.example.lab7_autorotatemanager.control.ControlViewModel
-import com.example.lab7_autorotatemanager.dashboard.DashboardScreen
-import com.example.lab7_autorotatemanager.dashboard.DashboardViewModel
 import com.example.lab7_autorotatemanager.di.AppViewModelFactory
-import com.example.lab7_autorotatemanager.monitor.MonitorAction
-import com.example.lab7_autorotatemanager.monitor.MonitorScreen
-import com.example.lab7_autorotatemanager.monitor.MonitorViewModel
-import com.example.lab7_autorotatemanager.scenario.ScenarioScreen
-import com.example.lab7_autorotatemanager.scenario.ScenarioViewModel
+import com.example.lab7_autorotatemanager.presentation.ai.AiScreen
+import com.example.lab7_autorotatemanager.presentation.ai.AiViewModel
+import com.example.lab7_autorotatemanager.presentation.analytics.AnalyticsScreen
+import com.example.lab7_autorotatemanager.presentation.analytics.AnalyticsViewModel
+import com.example.lab7_autorotatemanager.presentation.ble.BleScreen
+import com.example.lab7_autorotatemanager.presentation.ble.BleViewModel
+import com.example.lab7_autorotatemanager.presentation.cloud.CloudAction
+import com.example.lab7_autorotatemanager.presentation.cloud.CloudScreen
+import com.example.lab7_autorotatemanager.presentation.cloud.CloudViewModel
+import com.example.lab7_autorotatemanager.presentation.control.ControlAction
+import com.example.lab7_autorotatemanager.presentation.control.ControlScreen
+import com.example.lab7_autorotatemanager.presentation.control.ControlViewModel
+import com.example.lab7_autorotatemanager.presentation.dashboard.DashboardScreen
+import com.example.lab7_autorotatemanager.presentation.dashboard.DashboardViewModel
+import com.example.lab7_autorotatemanager.presentation.monitor.MonitorAction
+import com.example.lab7_autorotatemanager.presentation.monitor.MonitorScreen
+import com.example.lab7_autorotatemanager.presentation.monitor.MonitorViewModel
+import com.example.lab7_autorotatemanager.presentation.scenario.ScenarioScreen
+import com.example.lab7_autorotatemanager.presentation.scenario.ScenarioViewModel
 
 /**
  * Hosts the screens and forwards lifecycle events to ViewModels as actions.
