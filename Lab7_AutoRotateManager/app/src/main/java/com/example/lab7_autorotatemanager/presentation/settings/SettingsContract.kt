@@ -2,6 +2,7 @@ package com.example.lab7_autorotatemanager.presentation.settings
 
 import com.example.lab7_autorotatemanager.domain.model.AppSettings
 import com.example.lab7_autorotatemanager.domain.model.SettingField
+import com.example.lab7_autorotatemanager.domain.model.ThemeMode
 
 /** One text field of the form: raw text and its validation error. */
 data class FieldState(val text: String, val error: String? = null)
@@ -27,6 +28,10 @@ sealed interface SettingsAction {
     /** Revert the form to the stored values. */
     data object Discard : SettingsAction
     data object ResetDefaults : SettingsAction
+    /** Applied and saved immediately. */
+    data class SetTheme(val mode: ThemeMode) : SettingsAction
+    /** Quick toggle from the top bar: dark ↔ light, based on what is shown now. */
+    data class ToggleTheme(val darkNow: Boolean) : SettingsAction
 }
 
 // Event: one-off messages.

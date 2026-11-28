@@ -9,6 +9,7 @@ import com.example.lab7_autorotatemanager.domain.model.Metric
 import com.example.lab7_autorotatemanager.domain.model.ScenarioRule
 import com.example.lab7_autorotatemanager.domain.model.SensorReading
 import com.example.lab7_autorotatemanager.domain.model.SettingField
+import com.example.lab7_autorotatemanager.domain.model.ThemeMode
 import com.example.lab7_autorotatemanager.domain.usecase.cloud.ReportStatusUseCase
 import com.example.lab7_autorotatemanager.domain.usecase.cloud.SyncPendingUseCase
 import com.example.lab7_autorotatemanager.domain.usecase.history.ClearHistoryUseCase
@@ -105,10 +106,14 @@ class UseCasesTest {
         assertEquals(45, update.update(SettingField.TILT_THRESHOLD, 45).getOrThrow().tiltThreshold)
         assertEquals(AppSettings(), update.resetToDefaults().getOrThrow())
 
+        assertEquals(ThemeMode.DARK, update.setTheme(ThemeMode.DARK).getOrThrow().themeMode)
+        assertEquals(ThemeMode.DARK, update.resetToDefaults().getOrThrow().themeMode)   // theme survives reset
+
         settings.failSave = true
         assertTrue(update(AppSettings()).isFailure)
         settings.failRead = true
         assertTrue(update.update(SettingField.TILT_THRESHOLD, 45).isFailure)
+        assertTrue(update.setTheme(ThemeMode.LIGHT).isFailure)
     }
 
     @Test(expected = CancellationException::class)

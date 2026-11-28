@@ -5,6 +5,7 @@ import com.example.lab7_autorotatemanager.domain.logic.InputValidator
 import com.example.lab7_autorotatemanager.domain.model.AppSettings
 import com.example.lab7_autorotatemanager.domain.model.BusinessException
 import com.example.lab7_autorotatemanager.domain.model.SettingField
+import com.example.lab7_autorotatemanager.domain.model.ThemeMode
 import com.example.lab7_autorotatemanager.domain.repository.SettingsRepository
 import com.example.lab7_autorotatemanager.domain.usecase.runCatchingNonCancel
 import kotlinx.coroutines.flow.first
@@ -27,7 +28,17 @@ class UpdateSettingsUseCase(private val repository: SettingsRepository) {
         return invoke(current.with(field, value))
     }
 
-    suspend fun resetToDefaults(): Result<AppSettings> = invoke(AppSettings())
+    /** Changes only the theme; applied at once, no Save button needed. */
+    suspend fun setTheme(mode: ThemeMode): Result<AppSettings> {
+        val current = runCatchingNonCancel { repository.settings.first() }.getOrElse { return Result.failure(it) }
+        return invoke(current.copy(themeMode = mode))
+    }
+
+    /** Resets the numeric settings; the chosen theme is kept. */
+    suspend fun resetToDefaults(): Result<AppSettings> {
+        val theme = runCatchingNonCancel { repository.settings.first().themeMode }.getOrDefault(ThemeMode.SYSTEM)
+        return invoke(AppSettings(themeMode = theme))
+    }
 
     private fun validate(s: AppSettings): String? {
         for (field in SettingField.entries) {

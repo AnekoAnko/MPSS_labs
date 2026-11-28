@@ -12,12 +12,14 @@ import com.example.lab7_autorotatemanager.domain.model.AppSettings
 import com.example.lab7_autorotatemanager.domain.model.BleLink
 import com.example.lab7_autorotatemanager.domain.model.CloudLink
 import com.example.lab7_autorotatemanager.domain.model.RequestSource
+import com.example.lab7_autorotatemanager.domain.model.ThemeMode
 import com.example.lab7_autorotatemanager.testutil.FakeScenarioDao
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -72,6 +74,12 @@ class OtherRepositoriesTest {
         repo.save(AppSettings(tiltThreshold = 80, retentionHours = 48))
         assertEquals(80, repo.settings.first().tiltThreshold)
         assertEquals(48, repo.settings.first().retentionHours)
+
+        // theme is stored as a name; an unknown name falls back to SYSTEM
+        repo.save(AppSettings(themeMode = ThemeMode.DARK))
+        assertEquals(ThemeMode.DARK, repo.settings.first().themeMode)
+        store.edit { it[stringPreferencesKey("theme_mode")] = "NEON" }
+        assertEquals(ThemeMode.SYSTEM, repo.settings.first().themeMode)
 
         // corrupted value outside the range is clamped
         store.edit { it[intPreferencesKey("tilt_threshold")] = 999 }

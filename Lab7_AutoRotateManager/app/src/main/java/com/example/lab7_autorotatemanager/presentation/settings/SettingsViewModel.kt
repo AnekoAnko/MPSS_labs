@@ -6,6 +6,7 @@ import com.example.lab7_autorotatemanager.domain.logic.FieldCheck
 import com.example.lab7_autorotatemanager.domain.logic.InputValidator
 import com.example.lab7_autorotatemanager.domain.model.AppSettings
 import com.example.lab7_autorotatemanager.domain.model.SettingField
+import com.example.lab7_autorotatemanager.domain.model.ThemeMode
 import com.example.lab7_autorotatemanager.domain.usecase.settings.ObserveSettingsUseCase
 import com.example.lab7_autorotatemanager.domain.usecase.settings.UpdateSettingsUseCase
 import com.example.lab7_autorotatemanager.presentation.common.toUserMessage
@@ -48,7 +49,9 @@ class SettingsViewModel(
             is SettingsAction.Edit -> edit(action.field, action.text)
             SettingsAction.Save -> save()
             SettingsAction.Discard -> _state.update { formOf(it.saved) }
-            SettingsAction.ResetDefaults -> persist(AppSettings(), "Стандартні значення відновлено")
+            SettingsAction.ResetDefaults -> resetDefaults()
+            is SettingsAction.SetTheme -> setTheme(action.mode)
+            is SettingsAction.ToggleTheme -> setTheme(if (action.darkNow) ThemeMode.LIGHT else ThemeMode.DARK)
         }
     }
 
@@ -68,10 +71,23 @@ class SettingsViewModel(
         persist(settings, "Налаштування збережено")
     }
 
-    private fun persist(settings: AppSettings, okMessage: String) {
+    private fun setTheme(mode: ThemeMode) {
+        viewModelScope.launch {
+            updateSettings.setTheme(mode).onFailure { e ->
+                Timber.tag(TAG).e(e, "Не вдалося змінити тему")
+                _events.send(SettingsEvent.ShowMessage(e.toUserMessage()))
+            }
+        }
+    }
+
+    private fun resetDefaults() = persist("Стандартні значення відновлено") { updateSettings.resetToDefaults() }
+
+    private fun persist(settings: AppSettings, okMessage: String) = persist(okMessage) { updateSettings(settings) }
+
+    private fun persist(okMessage: String, save: suspend () -> Result<AppSettings>) {
         _state.update { it.copy(isSaving = true) }
         viewModelScope.launch {
-            updateSettings(settings)
+            save()
                 .onSuccess { saved ->
                     _state.update { formOf(saved) }
                     _events.send(SettingsEvent.ShowMessage(okMessage))

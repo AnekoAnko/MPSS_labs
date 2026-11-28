@@ -23,6 +23,7 @@ import com.example.lab7_autorotatemanager.presentation.common.LocalSnackbarHostS
 import com.example.lab7_autorotatemanager.presentation.common.components.AlertBanner
 import com.example.lab7_autorotatemanager.presentation.common.components.AlertLevel
 import com.example.lab7_autorotatemanager.presentation.settings.components.SettingsGroupCard
+import com.example.lab7_autorotatemanager.presentation.settings.components.ThemeSelector
 import com.example.lab7_autorotatemanager.presentation.theme.PreviewSurface
 import kotlinx.coroutines.launch
 
@@ -53,6 +54,7 @@ fun SettingsContent(state: SettingsState, onAction: (SettingsAction) -> Unit) {
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        ThemeSelector(state.saved.themeMode) { onAction(SettingsAction.SetTheme(it)) }
         if (state.hasErrors) AlertBanner("Є некоректні значення: виправте поля, позначені червоним", AlertLevel.WARNING)
         SettingGroup.entries.forEach { group ->
             SettingsGroupCard(group, state.fields) { field, text -> onAction(SettingsAction.Edit(field, text)) }

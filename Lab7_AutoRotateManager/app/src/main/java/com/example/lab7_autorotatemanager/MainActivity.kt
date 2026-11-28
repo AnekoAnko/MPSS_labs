@@ -4,8 +4,10 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.lab7_autorotatemanager.domain.model.ThemeMode
 import com.example.lab7_autorotatemanager.presentation.ai.AiScreen
 import com.example.lab7_autorotatemanager.presentation.ai.AiViewModel
 import com.example.lab7_autorotatemanager.presentation.analytics.AnalyticsScreen
@@ -27,6 +29,7 @@ import com.example.lab7_autorotatemanager.presentation.monitor.MonitorScreen
 import com.example.lab7_autorotatemanager.presentation.monitor.MonitorViewModel
 import com.example.lab7_autorotatemanager.presentation.scenario.ScenarioScreen
 import com.example.lab7_autorotatemanager.presentation.scenario.ScenarioViewModel
+import com.example.lab7_autorotatemanager.presentation.settings.SettingsAction
 import com.example.lab7_autorotatemanager.presentation.settings.SettingsScreen
 import com.example.lab7_autorotatemanager.presentation.settings.SettingsViewModel
 import com.example.lab7_autorotatemanager.presentation.theme.AutoRotateTheme
@@ -60,9 +63,19 @@ class MainActivity : ComponentActivity() {
         scenarioVm   // rules work from any tab
 
         setContent {
-            AutoRotateTheme {
+            val settings by settingsVm.state.collectAsStateWithLifecycle()
+            val darkTheme = when (settings.saved.themeMode) {
+                ThemeMode.SYSTEM -> isSystemInDarkTheme()
+                ThemeMode.LIGHT -> false
+                ThemeMode.DARK -> true
+            }
+            AutoRotateTheme(darkTheme = darkTheme) {
                 val dashboard by dashboardVm.state.collectAsStateWithLifecycle()
-                MainScaffold(critical = dashboard.critical) { tab ->
+                MainScaffold(
+                    critical = dashboard.critical,
+                    darkTheme = darkTheme,
+                    onToggleTheme = { settingsVm.onAction(SettingsAction.ToggleTheme(darkNow = darkTheme)) }
+                ) { tab ->
                     when (tab) {
                         AppTab.DASHBOARD -> DashboardScreen(dashboardVm)
                         AppTab.SENSOR -> MonitorScreen(monitorVm) {

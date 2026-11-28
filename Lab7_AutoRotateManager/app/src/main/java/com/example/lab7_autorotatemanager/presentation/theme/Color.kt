@@ -2,15 +2,15 @@ package com.example.lab7_autorotatemanager.presentation.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Brand palette: calm blue for the "normal" UI, warm colors reserved for alarms.
+// Brand palette: calm blue accents, neutral grey for selections, warm colors reserved for alarms.
 
 // Light
 internal val Blue40 = Color(0xFF1E5BA8)
 internal val Blue90 = Color(0xFFD7E3FF)
 internal val Blue10 = Color(0xFF001B3E)
-internal val Teal40 = Color(0xFF00796B)
-internal val Teal90 = Color(0xFFB3EFE6)
-internal val Teal10 = Color(0xFF00201C)
+internal val Grey40 = Color(0xFF5B6470)
+internal val Grey90 = Color(0xFFE3E6EB)
+internal val Grey10 = Color(0xFF1B2028)
 internal val Orange40 = Color(0xFFB45309)
 internal val Orange90 = Color(0xFFFFDCC2)
 internal val Orange10 = Color(0xFF2E1500)
@@ -28,8 +28,9 @@ internal val NeutralVariant30 = Color(0xFF424A55)
 internal val Blue80 = Color(0xFFABC7FF)
 internal val Blue30 = Color(0xFF00458F)
 internal val Blue20 = Color(0xFF002F64)
-internal val Teal80 = Color(0xFF7DD8CA)
-internal val Teal30 = Color(0xFF00504A)
+internal val Grey80 = Color(0xFFC0C7D0)
+internal val Grey30 = Color(0xFF3B434D)
+internal val Grey20 = Color(0xFF2A3038)
 internal val Orange80 = Color(0xFFFFB77C)
 internal val Orange30 = Color(0xFF6F3800)
 internal val Red80 = Color(0xFFFFB4AB)

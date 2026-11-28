@@ -1,6 +1,5 @@
 package com.example.lab7_autorotatemanager.presentation.ai
 
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -40,7 +39,6 @@ fun AiContent(state: AiState, onAction: (AiAction) -> Unit) {
     SectionCard(
         title = "AI Insights",
         subtitle = "On-device · TensorFlow Lite · без мережі",
-        containerColor = MaterialTheme.colorScheme.secondaryContainer,
         trailing = { Switch(checked = state.enabled, onCheckedChange = { onAction(AiAction.SetEnabled(it)) }) }
     ) {
         PredictionSummary(state)

@@ -8,6 +8,7 @@ import com.example.lab7_autorotatemanager.domain.model.BusinessException
 import com.example.lab7_autorotatemanager.domain.model.SensorReading
 import com.example.lab7_autorotatemanager.domain.model.SensorSample
 import com.example.lab7_autorotatemanager.domain.model.SettingField
+import com.example.lab7_autorotatemanager.domain.model.ThemeMode
 import com.example.lab7_autorotatemanager.domain.usecase.cloud.SyncPendingUseCase
 import com.example.lab7_autorotatemanager.domain.usecase.history.ClearHistoryUseCase
 import com.example.lab7_autorotatemanager.domain.usecase.history.GetPeriodStatsUseCase
@@ -196,6 +197,20 @@ class CloudAnalyticsSettingsViewModelTest {
         settings.failSave = false
         vm.onAction(SettingsAction.ResetDefaults)
         assertEquals(AppSettings(), settings.state.value)
+
+        // theme: applied at once, kept by "reset to defaults", toggled from the top bar
+        vm.onAction(SettingsAction.SetTheme(ThemeMode.DARK))
+        assertEquals(ThemeMode.DARK, settings.state.value.themeMode)
+        vm.onAction(SettingsAction.ResetDefaults)
+        assertEquals(ThemeMode.DARK, settings.state.value.themeMode)
+        vm.onAction(SettingsAction.ToggleTheme(darkNow = true))
+        assertEquals(ThemeMode.LIGHT, settings.state.value.themeMode)
+        vm.onAction(SettingsAction.ToggleTheme(darkNow = false))
+        assertEquals(ThemeMode.DARK, settings.state.value.themeMode)
+        settings.failSave = true
+        vm.onAction(SettingsAction.SetTheme(ThemeMode.SYSTEM))
+        assertEquals(ThemeMode.DARK, settings.state.value.themeMode)
+        settings.failSave = false
 
         // external change refreshes the form when there are no edits
         settings.state.value = AppSettings(aiConfirmations = 4)

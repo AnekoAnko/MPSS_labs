@@ -18,7 +18,9 @@ data class AppSettings(
     /** How long the AI alarm stays on after the anomaly ends, s. */
     val aiAlarmHoldSec: Int = 5,
     /** How long sensor records are kept in the database, hours. */
-    val retentionHours: Int = 24
+    val retentionHours: Int = 24,
+    /** Light / dark theme or follow the system. */
+    val themeMode: ThemeMode = ThemeMode.SYSTEM
 ) {
     fun valueOf(field: SettingField): Int = when (field) {
         SettingField.TILT_THRESHOLD -> tiltThreshold
@@ -66,6 +68,13 @@ enum class SettingField(
     RETENTION_HOURS("Зберігати історію", "год", 1, 168, SettingGroup.STORAGE);
 
     val rangeText: String get() = "$min–$max $unit"
+}
+
+/** App color theme. */
+enum class ThemeMode(val label: String) {
+    SYSTEM("Як у системі"),
+    LIGHT("Світла"),
+    DARK("Темна")
 }
 
 enum class SettingGroup(val title: String) {
