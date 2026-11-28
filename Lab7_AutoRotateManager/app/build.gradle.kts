@@ -90,6 +90,9 @@ dependencies {
     // Koin: dependency injection (modules in di/)
     implementation(platform(libs.koin.bom))
     implementation(libs.koin.android)
+
+    // Timber: logging; a tree is planted only in debug builds
+    implementation(libs.timber)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

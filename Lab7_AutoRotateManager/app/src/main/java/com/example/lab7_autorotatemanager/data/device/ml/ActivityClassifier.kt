@@ -2,13 +2,13 @@ package com.example.lab7_autorotatemanager.data.device.ml
 
 import android.content.Context
 import android.os.SystemClock
-import android.util.Log
 import com.example.lab7_autorotatemanager.domain.device.IActivityClassifier
 import com.example.lab7_autorotatemanager.domain.logic.SensorWindowBuffer
 import com.example.lab7_autorotatemanager.domain.model.ActivityClass
 import com.example.lab7_autorotatemanager.domain.model.ModelInfo
 import com.example.lab7_autorotatemanager.domain.model.Prediction
 import org.tensorflow.lite.Interpreter
+import timber.log.Timber
 import java.io.FileInputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -50,7 +50,7 @@ class ActivityClassifier(context: Context) : IActivityClassifier {
         require(inTensor.numElements() == SensorWindowBuffer.WINDOW_SIZE * SensorWindowBuffer.AXES) {
             "Модель очікує ${inTensor.numElements()} значень, а буфер дає ${SensorWindowBuffer.WINDOW_SIZE * SensorWindowBuffer.AXES}"
         }
-        Log.i(TAG, "Модель завантажено: ${info.fileName}, ${info.sizeBytes} Б, ${info.describe()}, класи ${info.labels}")
+        Timber.tag(TAG).i("Модель завантажено: ${info.fileName}, ${info.sizeBytes} Б, ${info.describe()}, класи ${info.labels}")
     }
 
     /** Runs the model on one window and returns class probabilities. */
@@ -85,7 +85,7 @@ class ActivityClassifier(context: Context) : IActivityClassifier {
                 }
             }
         } catch (e: java.io.FileNotFoundException) {
-            Log.w(TAG, "openFd неможливий (файл стиснуто?) — читаю модель у пам'ять: ${e.message}")
+            Timber.tag(TAG).w(e, "openFd неможливий (файл стиснуто?) — читаю модель у пам'ять")
             val bytes = context.assets.open(fileName).use { it.readBytes() }
             ByteBuffer.allocateDirect(bytes.size).order(ByteOrder.nativeOrder()).apply { put(bytes); rewind() }
         }

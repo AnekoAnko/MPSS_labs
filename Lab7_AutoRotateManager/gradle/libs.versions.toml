@@ -16,6 +16,8 @@ mpandroidchart = "v3.1.0"
 tensorflowLite = "2.17.0"
 # Dependency injection
 koin = "4.1.0"
+# Logging (debug builds only)
+timber = "5.0.1"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -41,6 +43,7 @@ mpandroidchart = { group = "com.github.PhilJay", name = "MPAndroidChart", versio
 tensorflow-lite = { group = "org.tensorflow", name = "tensorflow-lite", version.ref = "tensorflowLite" }
 koin-bom = { group = "io.insert-koin", name = "koin-bom", version.ref = "koin" }
 koin-android = { group = "io.insert-koin", name = "koin-android" }
+timber = { group = "com.jakewharton.timber", name = "timber", version.ref = "timber" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

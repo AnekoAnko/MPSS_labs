@@ -1,7 +1,6 @@
 package com.example.lab7_autorotatemanager.data.remote.command
 
 import android.content.Context
-import android.util.Log
 import com.example.lab7_autorotatemanager.domain.device.RemoteCommandSource
 import com.example.lab7_autorotatemanager.domain.model.CONTROL_PATH
 import com.example.lab7_autorotatemanager.domain.model.ControlCommand
@@ -14,6 +13,7 @@ import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.DatabaseReference
 import com.google.firebase.database.FirebaseDatabase
 import com.google.firebase.database.ValueEventListener
+import timber.log.Timber
 
 /**
  * Cloud commands via the Firebase SDK (ValueEventListener on control/).
@@ -47,13 +47,13 @@ class FirebaseCommandSource(
             val listener = object : ValueEventListener {
                 override fun onDataChange(snapshot: DataSnapshot) {
                     val value = snapshot.value
-                    Log.d(TAG, "onDataChange(${snapshot.key}) = $value")
+                    Timber.tag(TAG).d("onDataChange(${snapshot.key}) = $value")
                     onCommand(CommandParser.fromValue(value), value.toString())
                 }
 
                 override fun onCancelled(error: DatabaseError) {
-                    Log.e(TAG, "onCancelled: ${error.message}")
-                    onConnection(RemoteConnection.ERROR, error.message)
+                    Timber.tag(TAG).e(error.toException(), "onCancelled")
+                    onConnection(RemoteConnection.ERROR, "немає доступу до $path/")
                 }
             }
             val ref = database.getReference(path)
@@ -79,8 +79,8 @@ class FirebaseCommandSource(
             connectedListener = infoListener
         } catch (e: Exception) {
             // e.g. wrong database URL or empty applicationId
-            Log.e(TAG, "Firebase SDK не ініціалізовано: ${e.message}")
-            onConnection(RemoteConnection.ERROR, e.message ?: e.javaClass.simpleName)
+            Timber.tag(TAG).e(e, "Firebase SDK не ініціалізовано")
+            onConnection(RemoteConnection.ERROR, "Firebase не ініціалізовано")
         }
     }
 

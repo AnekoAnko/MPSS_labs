@@ -14,8 +14,8 @@ import android.os.Looper
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
-import android.util.Log
 import com.example.lab7_autorotatemanager.domain.device.IActuator
+import timber.log.Timber
 
 /**
  * Drives phone hardware as actuators: siren (vibration + ToneGenerator on the ALARM stream)
@@ -59,7 +59,7 @@ class SmartActuator(context: Context) : IActuator {
 
     init {
         if (hasFlash) cameraManager?.registerTorchCallback(torchCallback, Handler(Looper.getMainLooper()))
-        Log.i(TAG, "Можливості: FEATURE_CAMERA_FLASH=$hasFlash (камера $torchCameraId), вібромотор=$hasVibrator")
+        Timber.tag(TAG).i("Можливості: FEATURE_CAMERA_FLASH=$hasFlash (камера $torchCameraId), вібромотор=$hasVibrator")
     }
 
     override fun triggerAlarm() {
@@ -75,12 +75,12 @@ class SmartActuator(context: Context) : IActuator {
                     @Suppress("DEPRECATION")
                     vibrator?.vibrate(ALARM_PATTERN, 0)
                 }
-                Log.i(TAG, "Вібрація: увімкнено (патерн ${ALARM_PATTERN.joinToString("/")} мс)")
+                Timber.tag(TAG).i("Вібрація: увімкнено (патерн ${ALARM_PATTERN.joinToString("/")} мс)")
             } catch (e: SecurityException) {
-                Log.e(TAG, "Немає дозволу VIBRATE: ${e.message}")
+                Timber.tag(TAG).e(e, "Немає дозволу VIBRATE")
             }
         } else {
-            Log.w(TAG, "Вібромотор відсутній — вібрацію пропущено")
+            Timber.tag(TAG).w("Вібромотор відсутній — вібрацію пропущено")
         }
 
         // Tone: ToneGenerator needs no audio resources
@@ -88,19 +88,19 @@ class SmartActuator(context: Context) : IActuator {
             if (toneGenerator == null) toneGenerator = ToneGenerator(AudioManager.STREAM_ALARM, TONE_VOLUME)
             toneGenerator?.startTone(ToneGenerator.TONE_CDMA_EMERGENCY_RINGBACK, SIREN_SOUND_MS)
         } catch (e: RuntimeException) {
-            Log.w(TAG, "ToneGenerator недоступний: ${e.message}")
+            Timber.tag(TAG).w(e, "ToneGenerator недоступний")
         }
     }
 
     override fun stopAlarm() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) vibratorManager?.cancel() else vibrator?.cancel()
         toneGenerator?.stopTone()
-        Log.i(TAG, "Сирену вимкнено")
+        Timber.tag(TAG).i("Сирену вимкнено")
     }
 
     override fun vibratePulse(durationMs: Long) {
         if (!hasVibrator) {
-            Log.w(TAG, "Вібромотор відсутній — імпульс $durationMs мс пропущено")
+            Timber.tag(TAG).w("Вібромотор відсутній — імпульс $durationMs мс пропущено")
             return
         }
         try {
@@ -110,9 +110,9 @@ class SmartActuator(context: Context) : IActuator {
                 @Suppress("DEPRECATION")
                 vibrator?.vibrate(durationMs)
             }
-            Log.i(TAG, "Вібро-імпульс $durationMs мс")
+            Timber.tag(TAG).i("Вібро-імпульс $durationMs мс")
         } catch (e: SecurityException) {
-            Log.e(TAG, "Немає дозволу VIBRATE: ${e.message}")
+            Timber.tag(TAG).e(e, "Немає дозволу VIBRATE")
         }
     }
 
@@ -120,18 +120,18 @@ class SmartActuator(context: Context) : IActuator {
         val id = torchCameraId
         // No flash (e.g. emulator): simulate in the UI
         if (!hasFlash || id == null) {
-            Log.w(TAG, "FEATURE_CAMERA_FLASH відсутній — ліхтарик імітується в UI (status=$status)")
+            Timber.tag(TAG).w("FEATURE_CAMERA_FLASH відсутній — ліхтарик імітується в UI (status=$status)")
             return false
         }
         return try {
             cameraManager?.setTorchMode(id, status)
-            Log.i(TAG, "setTorchMode(camera=$id, $status)")
+            Timber.tag(TAG).i("setTorchMode(camera=$id, $status)")
             true
         } catch (e: CameraAccessException) {
-            Log.e(TAG, "Камера зайнята або недоступна: ${e.message}")
+            Timber.tag(TAG).e(e, "Камера зайнята або недоступна")
             false
         } catch (e: IllegalArgumentException) {
-            Log.e(TAG, "Камера $id не підтримує ліхтарик: ${e.message}")
+            Timber.tag(TAG).e(e, "Камера $id не підтримує ліхтарик")
             false
         }
     }
@@ -153,7 +153,7 @@ class SmartActuator(context: Context) : IActuator {
             cm.getCameraCharacteristics(id).get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
         }
     } catch (e: Exception) {
-        Log.w(TAG, "Не вдалося прочитати список камер: ${e.message}")
+        Timber.tag(TAG).w(e, "Не вдалося прочитати список камер")
         null
     }
 

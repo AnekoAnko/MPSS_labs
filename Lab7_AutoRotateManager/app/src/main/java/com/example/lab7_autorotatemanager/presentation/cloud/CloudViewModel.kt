@@ -1,12 +1,12 @@
 package com.example.lab7_autorotatemanager.presentation.cloud
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.lab7_autorotatemanager.domain.device.INetworkMonitor
 import com.example.lab7_autorotatemanager.domain.model.CloudLink
 import com.example.lab7_autorotatemanager.domain.repository.SystemStateRepository
 import com.example.lab7_autorotatemanager.domain.usecase.cloud.SyncPendingUseCase
+import com.example.lab7_autorotatemanager.presentation.common.toUserMessage
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import timber.log.Timber
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -153,13 +154,14 @@ class CloudViewModel(
     }
 
     private fun onUploadFailed(e: Throwable) {
-        val message = e.message ?: e.javaClass.simpleName
+        Timber.tag(TAG).e(e, "Помилка синхронізації")
+        val message = e.toUserMessage()
         _state.update { it.copy(status = SyncStatus.ERROR, lastError = message) }
         log("✗ Помилка: $message; записи чекають у черзі Pending")
     }
 
     private fun log(message: String) {
-        Log.d(TAG, message)
+        Timber.tag(TAG).d(message)
         val line = "${timeFormat.format(Date())}  $message"
         _state.update { it.copy(recent = (it.recent + line).takeLast(6)) }
     }

@@ -1,10 +1,10 @@
 package com.example.lab7_autorotatemanager.domain.ble
 
-import android.util.Log
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import timber.log.Timber
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
@@ -30,10 +30,10 @@ class BleLogger(private val maxEntries: Int = 300) {
         val entry = BleLogEntry(LocalTime.now().format(TIME_FORMAT), type, message)
         val line = "[${type.tag}] $message"
         when (type) {
-            LogType.ERROR -> Log.e(TAG, line)
-            LogType.WARN -> Log.w(TAG, line)
-            LogType.TX, LogType.RX -> Log.i(TAG, line)
-            LogType.INFO -> Log.d(TAG, line)
+            LogType.ERROR -> Timber.tag(TAG).e(line)
+            LogType.WARN -> Timber.tag(TAG).w(line)
+            LogType.TX, LogType.RX -> Timber.tag(TAG).i(line)
+            LogType.INFO -> Timber.tag(TAG).d(line)
         }
         _entries.update { (it + entry).takeLast(maxEntries) }
     }

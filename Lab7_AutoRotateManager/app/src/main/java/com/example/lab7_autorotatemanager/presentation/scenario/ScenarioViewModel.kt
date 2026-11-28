@@ -1,6 +1,5 @@
 package com.example.lab7_autorotatemanager.presentation.scenario
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.lab7_autorotatemanager.domain.logic.MedianNoiseFilter
@@ -15,6 +14,7 @@ import com.example.lab7_autorotatemanager.domain.model.ScenarioRule
 import com.example.lab7_autorotatemanager.domain.repository.SystemStateRepository
 import com.example.lab7_autorotatemanager.domain.usecase.scenario.ManageRulesUseCase
 import com.example.lab7_autorotatemanager.domain.usecase.scenario.ObserveRulesUseCase
+import com.example.lab7_autorotatemanager.presentation.common.toUserMessage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import timber.log.Timber
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -55,7 +56,7 @@ class ScenarioViewModel(
     init {
         viewModelScope.launch {
             observeRules.ensureDefaults()
-                .onFailure { e -> Log.e(TAG, "Не вдалося створити правила за замовчуванням", e) }
+                .onFailure { e -> Timber.tag(TAG).e(e, "Не вдалося створити правила за замовчуванням") }
         }
         // Rules from Room → state
         viewModelScope.launch {
@@ -149,8 +150,8 @@ class ScenarioViewModel(
     }
 
     private fun onError(message: String, e: Throwable) {
-        Log.e(TAG, message, e)
-        _events.trySend(ScenarioEvent.ShowMessage(message))
+        Timber.tag(TAG).e(e, message)
+        _events.trySend(ScenarioEvent.ShowMessage(e.toUserMessage()))
     }
 
     private fun publishRules() {
@@ -159,7 +160,7 @@ class ScenarioViewModel(
     }
 
     private fun log(message: String) {
-        Log.d(TAG, message)
+        Timber.tag(TAG).d(message)
         val line = "${timeFormat.format(Date(clock()))}  $message"
         _state.update { it.copy(log = (it.log + line).takeLast(LOG_SIZE)) }
     }

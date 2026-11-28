@@ -5,15 +5,20 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScrollableTabRow
-import androidx.compose.material3.Surface
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -27,6 +32,7 @@ import com.example.lab7_autorotatemanager.presentation.ble.BleViewModel
 import com.example.lab7_autorotatemanager.presentation.cloud.CloudAction
 import com.example.lab7_autorotatemanager.presentation.cloud.CloudScreen
 import com.example.lab7_autorotatemanager.presentation.cloud.CloudViewModel
+import com.example.lab7_autorotatemanager.presentation.common.LocalSnackbarHostState
 import com.example.lab7_autorotatemanager.presentation.control.ControlAction
 import com.example.lab7_autorotatemanager.presentation.control.ControlScreen
 import com.example.lab7_autorotatemanager.presentation.control.ControlViewModel
@@ -66,9 +72,14 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             MaterialTheme {
-                Surface(modifier = Modifier.fillMaxSize()) {
+                val snackbarHostState = remember { SnackbarHostState() }
+                CompositionLocalProvider(LocalSnackbarHostState provides snackbarHostState) {
+                Scaffold(
+                    modifier = Modifier.fillMaxSize(),
+                    snackbarHost = { SnackbarHost(snackbarHostState) }   // one-off messages from all screens
+                ) { padding ->
                     var tab by rememberSaveable { mutableIntStateOf(0) }   // selected tab is UI state
-                    Column(Modifier.safeDrawingPadding()) {
+                    Column(Modifier.padding(padding).consumeWindowInsets(padding)) {
                         ScrollableTabRow(selectedTabIndex = tab, edgePadding = 0.dp) {
                             TABS.forEachIndexed { i, title ->
                                 Tab(selected = tab == i, onClick = { tab = i }, text = { Text(title) })
@@ -88,6 +99,7 @@ class MainActivity : ComponentActivity() {
                             else -> ScenarioScreen(scenarioVm)
                         }
                     }
+                }
                 }
             }
         }

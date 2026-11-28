@@ -1,6 +1,5 @@
 package com.example.lab7_autorotatemanager.data.remote.command
 
-import android.util.Log
 import com.example.lab7_autorotatemanager.domain.device.RemoteCommandSource
 import com.example.lab7_autorotatemanager.domain.model.CONTROL_PATH
 import com.example.lab7_autorotatemanager.domain.model.ControlCommand
@@ -10,6 +9,7 @@ import com.google.gson.Gson
 import okhttp3.Call
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import timber.log.Timber
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 
@@ -68,8 +68,8 @@ class RestStreamCommandSource(
                 backoffMs = 1_000L
             } catch (e: IOException) {
                 if (!running) break
-                Log.w(TAG, "Потік розірвано: ${e.message}; повтор через $backoffMs мс")
-                onConnection(RemoteConnection.ERROR, "${e.message}; повтор через ${backoffMs / 1000} с")
+                Timber.tag(TAG).w(e, "Потік розірвано; повтор через $backoffMs мс")
+                onConnection(RemoteConnection.ERROR, "зв'язок втрачено; повтор через ${backoffMs / 1000} с")
             }
             try {
                 Thread.sleep(backoffMs)
@@ -121,7 +121,7 @@ class RestStreamCommandSource(
                 val payload = message["data"]
                 if (event == "put") tree.put(path, payload)
                 else (payload as? Map<*, *>)?.let { tree.patch(path, it) }
-                Log.d(TAG, "$event $path → ${gson.toJson(tree.root)}")
+                Timber.tag(TAG).d("$event $path → ${gson.toJson(tree.root)}")
                 onCommand(CommandParser.fromValue(tree.root), gson.toJson(tree.root))
             }
             "keep-alive" -> Unit

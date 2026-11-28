@@ -1,6 +1,5 @@
 package com.example.lab7_autorotatemanager.presentation.cloud
 
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,23 +22,24 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.lab7_autorotatemanager.presentation.common.LocalSnackbarHostState
+import kotlinx.coroutines.launch
 
 /** Cloud sync card: renders state, sends actions, shows events. */
 @Composable
 fun CloudScreen(vm: CloudViewModel) {
     val state by vm.state.collectAsStateWithLifecycle()
-    val context = LocalContext.current
+    val snackbar = LocalSnackbarHostState.current
 
     LaunchedEffect(Unit) {
         vm.events.collect { event ->
             when (event) {
-                is CloudEvent.ShowMessage -> Toast.makeText(context, event.text, Toast.LENGTH_LONG).show()
+                is CloudEvent.ShowMessage -> launch { snackbar.showSnackbar(event.text) }
             }
         }
     }

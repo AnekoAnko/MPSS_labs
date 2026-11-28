@@ -42,7 +42,7 @@ val dataModule = module {
 
     single<SensorRepository> {
         SensorRepositoryImpl(
-            api = CloudApiFactory.createApi(BuildConfig.FIREBASE_DB_URL),
+            api = CloudApiFactory.createApi(BuildConfig.FIREBASE_DB_URL, logHttp = BuildConfig.DEBUG),
             authToken = BuildConfig.FIREBASE_AUTH.ifBlank { null },
             deviceId = get(DEVICE_ID),
             dao = get()

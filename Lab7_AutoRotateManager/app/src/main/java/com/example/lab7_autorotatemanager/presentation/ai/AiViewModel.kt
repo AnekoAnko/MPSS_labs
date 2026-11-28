@@ -1,6 +1,5 @@
 package com.example.lab7_autorotatemanager.presentation.ai
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.lab7_autorotatemanager.domain.device.IActivityClassifier
@@ -11,6 +10,7 @@ import com.example.lab7_autorotatemanager.domain.model.ActivityClass
 import com.example.lab7_autorotatemanager.domain.model.AiSnapshot
 import com.example.lab7_autorotatemanager.domain.model.Prediction
 import com.example.lab7_autorotatemanager.domain.repository.SystemStateRepository
+import com.example.lab7_autorotatemanager.presentation.common.toUserMessage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import timber.log.Timber
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -66,9 +67,9 @@ class AiViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                Log.e(TAG, "Не вдалося завантажити модель", e)
-                _state.update { it.copy(modelError = e.message ?: e.javaClass.simpleName) }
-                _events.send(AiEvent.ShowMessage("Модель не завантажено: ${e.message}"))
+                Timber.tag(TAG).e(e, "Не вдалося завантажити модель")
+                _state.update { it.copy(modelError = "Модель не завантажено") }
+                _events.send(AiEvent.ShowMessage(e.toUserMessage()))
             }
         }
 
@@ -107,8 +108,8 @@ class AiViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                Log.e(TAG, "Помилка inference", e)
-                _state.update { it.copy(modelError = e.message ?: e.javaClass.simpleName) }
+                Timber.tag(TAG).e(e, "Помилка inference")
+                _state.update { it.copy(modelError = e.toUserMessage()) }
             } finally {
                 busy.set(false)
             }
@@ -119,8 +120,7 @@ class AiViewModel(
         totalMs += prediction.inferenceMs
         val changed = smoother.update(prediction)
         val n = _state.value.inferenceCount + 1
-        Log.d(
-            TAG,
+        Timber.tag(TAG).d(
             "#$n ${prediction.format()} · ${"%.2f".format(prediction.inferenceMs)} мс · [$thread] · " +
                 prediction.probabilities.joinToString(prefix = "[", postfix = "]") { "%.2f".format(it) }
         )
@@ -141,7 +141,7 @@ class AiViewModel(
 
         system.setAi(AiSnapshot(enabled = true, stable = smoother.stable, current = prediction.best, confidence = prediction.confidence))
         if (changed != null) {
-            Log.i(TAG, "Стабільна активність: ${changed.name} (${prediction.format()})")
+            Timber.tag(TAG).i("Стабільна активність: ${changed.name} (${prediction.format()})")
             system.setAiActivity(changed)   // drives actuators (anomaly) and fast recording (running)
         }
     }
@@ -155,7 +155,7 @@ class AiViewModel(
             _state.update { it.copy(bufferFill = 0, prediction = null, stable = ActivityClass.STILL) }
         }
         system.setAi(AiSnapshot(enabled = enabled))
-        Log.d(TAG, if (enabled) "Класифікацію увімкнено" else "Класифікацію вимкнено")
+        Timber.tag(TAG).d(if (enabled) "Класифікацію увімкнено" else "Класифікацію вимкнено")
     }
 
     override fun onCleared() {

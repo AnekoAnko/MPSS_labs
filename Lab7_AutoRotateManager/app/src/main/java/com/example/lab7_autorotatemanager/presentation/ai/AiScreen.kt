@@ -1,6 +1,5 @@
 package com.example.lab7_autorotatemanager.presentation.ai
 
-import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,13 +18,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.lab7_autorotatemanager.domain.model.ActivityClass
+import com.example.lab7_autorotatemanager.presentation.common.LocalSnackbarHostState
+import kotlinx.coroutines.launch
 
 /** Color used for the class label and probability bar (also on the dashboard). */
 fun ActivityClass.color(): Color = when (this) {
@@ -39,12 +39,12 @@ fun ActivityClass.color(): Color = when (this) {
 @Composable
 fun AiScreen(vm: AiViewModel) {
     val state by vm.state.collectAsStateWithLifecycle()
-    val context = LocalContext.current
+    val snackbar = LocalSnackbarHostState.current
 
     LaunchedEffect(Unit) {
         vm.events.collect { event ->
             when (event) {
-                is AiEvent.ShowMessage -> Toast.makeText(context, event.text, Toast.LENGTH_LONG).show()
+                is AiEvent.ShowMessage -> launch { snackbar.showSnackbar(event.text) }
             }
         }
     }

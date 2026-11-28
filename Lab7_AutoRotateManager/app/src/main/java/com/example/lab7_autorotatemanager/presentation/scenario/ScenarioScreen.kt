@@ -1,6 +1,5 @@
 package com.example.lab7_autorotatemanager.presentation.scenario
 
-import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,7 +32,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -43,6 +41,8 @@ import com.example.lab7_autorotatemanager.domain.model.ActuatorType
 import com.example.lab7_autorotatemanager.domain.model.Comparison
 import com.example.lab7_autorotatemanager.domain.model.Metric
 import com.example.lab7_autorotatemanager.domain.model.NoiseLevel
+import com.example.lab7_autorotatemanager.presentation.common.LocalSnackbarHostState
+import kotlinx.coroutines.launch
 
 private val ActiveRed = Color(0xFFC62828)
 
@@ -50,11 +50,11 @@ private val ActiveRed = Color(0xFFC62828)
 @Composable
 fun ScenarioScreen(vm: ScenarioViewModel) {
     val state by vm.state.collectAsStateWithLifecycle()
-    val context = LocalContext.current
+    val snackbar = LocalSnackbarHostState.current
     LaunchedEffect(Unit) {
         vm.events.collect { e ->
             when (e) {
-                is ScenarioEvent.ShowMessage -> Toast.makeText(context, e.text, Toast.LENGTH_SHORT).show()
+                is ScenarioEvent.ShowMessage -> launch { snackbar.showSnackbar(e.text) }
             }
         }
     }

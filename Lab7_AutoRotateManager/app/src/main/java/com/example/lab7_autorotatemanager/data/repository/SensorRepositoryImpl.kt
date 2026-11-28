@@ -1,7 +1,6 @@
 package com.example.lab7_autorotatemanager.data.repository
 
 import android.database.sqlite.SQLiteFullException
-import android.util.Log
 import com.example.lab7_autorotatemanager.data.local.dao.SensorDao
 import com.example.lab7_autorotatemanager.data.local.entity.SensorRecord
 import com.example.lab7_autorotatemanager.data.local.mapper.toHistory
@@ -12,6 +11,7 @@ import com.example.lab7_autorotatemanager.data.remote.dto.SensorPayload
 import com.example.lab7_autorotatemanager.data.remote.mapper.toDto
 import com.example.lab7_autorotatemanager.data.remote.mapper.toPayload
 import com.example.lab7_autorotatemanager.domain.model.ActuatorReport
+import com.example.lab7_autorotatemanager.domain.model.CloudNotConfiguredException
 import com.example.lab7_autorotatemanager.domain.model.HistoryRecord
 import com.example.lab7_autorotatemanager.domain.model.PeriodStats
 import com.example.lab7_autorotatemanager.domain.model.SensorReading
@@ -30,6 +30,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import timber.log.Timber
 import java.io.IOException
 
 /**
@@ -67,7 +68,7 @@ class SensorRepositoryImpl(
         } else if (++insertsSinceCleanup >= CLEANUP_EVERY) {
             insertsSinceCleanup = 0
             val removed = dao.deleteOlderThan(reading.timestamp - RETENTION_MS)
-            if (removed > 0) Log.d(TAG, "Ротація: видалено $removed старих записів")
+            if (removed > 0) Timber.tag(TAG).d("Ротація: видалено $removed старих записів")
         }
     }
 
@@ -79,15 +80,15 @@ class SensorRepositoryImpl(
         try {
             return dao.insert(record).also { if (_storageFull.value) _storageFull.value = false }
         } catch (e: SQLiteFullException) {
-            Log.w(TAG, "Диск заповнено: ${e.message}; звільняю місце")
+            Timber.tag(TAG).w(e, "Диск заповнено; звільняю місце")
         }
         val freed = try { dao.deleteOldestSynced(EMERGENCY_DELETE) } catch (e: SQLiteFullException) { 0 }
         if (freed > 0) {
             try {
-                Log.w(TAG, "Видалено $freed найстаріших записів, які вже є в хмарі")
+                Timber.tag(TAG).w("Видалено $freed найстаріших записів, які вже є в хмарі")
                 return dao.insert(record)
             } catch (e: SQLiteFullException) {
-                Log.e(TAG, "Місця все одно не вистачає")
+                Timber.tag(TAG).e(e, "Місця все одно не вистачає")
             }
         }
         _storageFull.value = true
@@ -153,7 +154,7 @@ class SensorRepositoryImpl(
     }
 
     private fun requireApi(): CloudApi =
-        api ?: throw IllegalStateException("FIREBASE_DB_URL не задано в local.properties")
+        api ?: throw CloudNotConfiguredException()
 
     private fun httpError(code: Int, body: String?) =
         IOException("HTTP $code ${body?.take(120).orEmpty()}".trim())

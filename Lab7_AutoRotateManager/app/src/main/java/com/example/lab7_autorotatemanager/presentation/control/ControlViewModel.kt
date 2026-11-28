@@ -1,6 +1,5 @@
 package com.example.lab7_autorotatemanager.presentation.control
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.lab7_autorotatemanager.domain.device.IActuator
@@ -18,6 +17,7 @@ import com.example.lab7_autorotatemanager.domain.model.RemoteMode
 import com.example.lab7_autorotatemanager.domain.model.RequestSource
 import com.example.lab7_autorotatemanager.domain.repository.SystemStateRepository
 import com.example.lab7_autorotatemanager.domain.usecase.cloud.ReportStatusUseCase
+import com.example.lab7_autorotatemanager.presentation.common.toUserMessage
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -28,6 +28,7 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import timber.log.Timber
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -332,14 +333,17 @@ class ControlViewModel(
             )
             val status = reportStatus(deviceId, report).fold(
                 onSuccess = { "✓ status/$deviceId оновлено о ${now()}" },
-                onFailure = { "✗ ${it.message ?: it.javaClass.simpleName}" }
+                onFailure = { e ->
+                    Timber.tag(TAG).e(e, "Не вдалося оновити status/$deviceId")
+                    "✗ ${e.toUserMessage()}"
+                }
             )
             _state.update { it.copy(feedbackStatus = status) }
         }
     }
 
     private fun log(message: String) {
-        Log.d(TAG, message)
+        Timber.tag(TAG).d(message)
         val line = "${now()}  $message"
         _state.update { it.copy(log = (it.log + line).takeLast(LOG_SIZE)) }
     }
