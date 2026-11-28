@@ -48,11 +48,12 @@ class SnapshotTree {
             root = data
             return
         }
-        @Suppress("UNCHECKED_CAST")
-        var node = (root as? MutableMap<String, Any?>) ?: mutableMapOf<String, Any?>().also { root = it }
+        // Copy every map on the path: the parsed JSON may be read-only
+        var node = mutableCopy(root).also { root = it }
         for (key in keys.dropLast(1)) {
-            @Suppress("UNCHECKED_CAST")
-            node = (node[key] as? MutableMap<String, Any?>) ?: mutableMapOf<String, Any?>().also { node[key] = it }
+            val child = mutableCopy(node[key])
+            node[key] = child
+            node = child
         }
         if (data == null) node.remove(keys.last()) else node[keys.last()] = data
     }
@@ -61,6 +62,9 @@ class SnapshotTree {
         val base = path.trimEnd('/')
         data.forEach { (key, value) -> put("$base/$key", value) }
     }
+
+    private fun mutableCopy(value: Any?): MutableMap<String, Any?> =
+        (value as? Map<*, *>)?.entries?.associateTo(LinkedHashMap()) { (k, v) -> k.toString() to v } ?: LinkedHashMap()
 }
 
 /** Parses a Server-Sent Events stream line by line (event:, data:, blank line ends an event). */
