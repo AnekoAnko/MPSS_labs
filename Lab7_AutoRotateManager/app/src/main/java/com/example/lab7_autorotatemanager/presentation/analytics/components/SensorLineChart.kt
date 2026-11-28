@@ -1,11 +1,17 @@
-package com.example.lab7_autorotatemanager.presentation.analytics
+package com.example.lab7_autorotatemanager.presentation.analytics.components
 
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.example.lab7_autorotatemanager.domain.model.HistoryRecord
+import com.example.lab7_autorotatemanager.presentation.theme.AppTheme
+import com.example.lab7_autorotatemanager.presentation.theme.PreviewSurface
 import com.github.mikephil.charting.charts.LineChart
 import com.github.mikephil.charting.components.LimitLine
 import com.github.mikephil.charting.components.XAxis
@@ -16,8 +22,6 @@ import com.github.mikephil.charting.formatter.ValueFormatter
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-
-private val ALARM_COLOR = android.graphics.Color.rgb(198, 40, 40)
 
 /**
  * Line chart (MPAndroidChart) inside Compose via AndroidView.
@@ -31,11 +35,12 @@ fun SensorLineChart(
 ) {
     val lineColor = MaterialTheme.colorScheme.primary.toArgb()
     val textColor = MaterialTheme.colorScheme.onSurface.toArgb()
+    val alarmColor = AppTheme.status.critical.toArgb()
 
     AndroidView(
         modifier = modifier,
         factory = { context -> LineChart(context).also { setupChart(it, textColor) } },
-        update = { chart -> renderChart(chart, points, threshold, lineColor) }
+        update = { chart -> renderChart(chart, points, threshold, lineColor, alarmColor) }
     )
 }
 
@@ -62,14 +67,14 @@ private fun setupChart(chart: LineChart, textColor: Int) {
 }
 
 /** Rebuilds chart data from the current records. */
-private fun renderChart(chart: LineChart, points: List<HistoryRecord>, threshold: Float, lineColor: Int) {
+private fun renderChart(chart: LineChart, points: List<HistoryRecord>, threshold: Float, lineColor: Int, alarmColor: Int) {
     // Threshold as a dashed horizontal line
     chart.axisLeft.removeAllLimitLines()
     chart.axisLeft.addLimitLine(LimitLine(threshold, "Поріг ${threshold.toInt()}°").apply {
-        setLineColor(ALARM_COLOR)
+        setLineColor(alarmColor)
         setLineWidth(1.5f)
         enableDashedLine(12f, 8f, 0f)
-        setTextColor(ALARM_COLOR)
+        setTextColor(alarmColor)
         setTextSize(10f)
     })
 
@@ -90,7 +95,7 @@ private fun renderChart(chart: LineChart, points: List<HistoryRecord>, threshold
         setDrawCircles(true)
         setDrawCircleHole(false)
         setCircleRadius(3f)
-        setCircleColors(points.map { if (it.actionTriggered) ALARM_COLOR else lineColor })
+        setCircleColors(points.map { if (it.actionTriggered) alarmColor else lineColor })
         setDrawFilled(true)
         setFillColor(lineColor)
         setFillAlpha(40)
@@ -106,4 +111,17 @@ private fun renderChart(chart: LineChart, points: List<HistoryRecord>, threshold
     chart.setData(LineData(dataSet))
     chart.notifyDataSetChanged()
     chart.invalidate()   // redraw without animation
+}
+
+@PreviewLightDark
+@Composable
+private fun SensorLineChartPreview() = PreviewSurface {
+    SensorLineChart(
+        points = listOf(
+            HistoryRecord(1, 0L, 10f, "PORTRAIT", "STILL", actionTriggered = false, synced = true),
+            HistoryRecord(2, 5_000L, 70f, "PORTRAIT", "ANOMALY", actionTriggered = true, synced = false)
+        ),
+        threshold = 60f,
+        modifier = Modifier.fillMaxWidth().height(200.dp)
+    )
 }

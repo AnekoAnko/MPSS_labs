@@ -22,9 +22,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import com.example.lab7_autorotatemanager.presentation.common.LocalSnackbarHostState
 import com.example.lab7_autorotatemanager.presentation.theme.AppTheme
+import com.example.lab7_autorotatemanager.presentation.theme.AutoRotateTheme
 
 /**
  * App shell: top bar (turns red in the critical state), scrollable tabs, shared snackbar host.
@@ -68,4 +70,10 @@ fun MainScaffold(critical: Boolean, content: @Composable (AppTab) -> Unit) {
             }
         }
     }
+}
+
+@PreviewLightDark
+@Composable
+private fun MainScaffoldPreview() = AutoRotateTheme {
+    MainScaffold(critical = false) { tab -> Text("Вкладка: ${tab.title}", modifier = Modifier.padding(16.dp)) }
 }
