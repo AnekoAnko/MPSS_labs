@@ -3,7 +3,6 @@ package com.example.lab7_autorotatemanager
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,7 +18,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.example.lab7_autorotatemanager.di.AppViewModelFactory
 import com.example.lab7_autorotatemanager.presentation.ai.AiScreen
 import com.example.lab7_autorotatemanager.presentation.ai.AiViewModel
 import com.example.lab7_autorotatemanager.presentation.analytics.AnalyticsScreen
@@ -39,23 +37,22 @@ import com.example.lab7_autorotatemanager.presentation.monitor.MonitorScreen
 import com.example.lab7_autorotatemanager.presentation.monitor.MonitorViewModel
 import com.example.lab7_autorotatemanager.presentation.scenario.ScenarioScreen
 import com.example.lab7_autorotatemanager.presentation.scenario.ScenarioViewModel
+import org.koin.androidx.viewmodel.ext.android.viewModel
 
 /**
  * Hosts the screens and forwards lifecycle events to ViewModels as actions.
- * Dependencies are injected through AppViewModelFactory.
+ * ViewModels are injected by Koin (definitions in di/PresentationModule.kt).
  */
 class MainActivity : ComponentActivity() {
 
-    private val factory by lazy { AppViewModelFactory((application as AutoRotateApp).container) }
-
-    private val monitorVm: MonitorViewModel by viewModels { factory }     // sensor and orientation
-    private val bleVm: BleViewModel by viewModels { factory }             // BLE hub (mock)
-    private val cloudVm: CloudViewModel by viewModels { factory }         // cloud sync
-    private val controlVm: ControlViewModel by viewModels { factory }     // actuators
-    private val analyticsVm: AnalyticsViewModel by viewModels { factory } // Room + chart
-    private val aiVm: AiViewModel by viewModels { factory }               // on-device ML
-    private val dashboardVm: DashboardViewModel by viewModels { factory } // main dashboard
-    private val scenarioVm: ScenarioViewModel by viewModels { factory }   // smart scenarios
+    private val monitorVm: MonitorViewModel by viewModel()     // sensor and orientation
+    private val bleVm: BleViewModel by viewModel()             // BLE hub (mock)
+    private val cloudVm: CloudViewModel by viewModel()         // cloud sync
+    private val controlVm: ControlViewModel by viewModel()     // actuators
+    private val analyticsVm: AnalyticsViewModel by viewModel() // Room + chart
+    private val aiVm: AiViewModel by viewModel()               // on-device ML
+    private val dashboardVm: DashboardViewModel by viewModel() // main dashboard
+    private val scenarioVm: ScenarioViewModel by viewModel()   // smart scenarios
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

@@ -86,6 +86,10 @@ dependencies {
 
     // TensorFlow Lite on-device inference
     implementation(libs.tensorflow.lite)
+
+    // Koin: dependency injection (modules in di/)
+    implementation(platform(libs.koin.bom))
+    implementation(libs.koin.android)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
